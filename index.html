@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Estudiantes Becados</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Language Selector -->
+    <div class="language-selector" id="languageSelector">
+        <button class="lang-btn active" data-lang="es" onclick="changeLanguage('es')">🇪🇸</button>
+        <button class="lang-btn" data-lang="en" onclick="changeLanguage('en')">🇺🇸</button>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <div id="loginView" class="view active">
+        <div class="password-container">
+            <div class="password-card login-card">
+                <div class="password-icon">🔐</div>
+                <h1 data-i18n="login_title">Iniciar Sesión</h1>
+                
+                <!-- User Selection -->
+                <p class="select-user-text" data-i18n="select_user">Selecciona tu usuario:</p>
+                <div id="userListContainer" class="user-list"></div>
+                
+                <!-- Login Form -->
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label data-i18n="username">Usuario:</label>
+                        <input type="text" id="loginUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="password">Contraseña:</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <div id="loginError" class="password-error" style="display:none"><span data-i18n="login_error">Usuario o contraseña incorrectos</span></div>
+                    <button type="submit" class="password-btn" data-i18n="login">Entrar</button>
+                </form>
+                
+                <!-- Admin Access -->
+                <div class="admin-section">
+                    <p data-i18n="admin_access">Acceso Admin</p>
+                    <form onsubmit="handleAdminLogin(event)">
+                        <div class="admin-input-group">
+                            <input type="password" id="adminPasswordInput" placeholder="Contraseña Admin">
+                            <button type="submit" class="admin-btn" data-i18n="admin_login">Admin</button>
+                        </div>
+                        <div id="adminError" class="password-error" style="display:none"><span data-i18n="admin_error">Contraseña incorrecta</span></div>
+                    </form>
+                </div>
+                
+                <!-- Recovery -->
+                <button onclick="showRecovery()" class="option-link" data-i18n="recover_access">🔑 Recuperar Contraseña</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECOVERY MODAL -->
+    <div id="recoveryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeRecovery()">&times;</span>
+            <h2 data-i18n="recovery_title">🔑 Recuperar Contraseña</h2>
+            <div id="recoveryStep1">
+                <form onsubmit="sendRecoveryCode(event)">
+                    <div class="form-group">
+                        <label data-i18n="enter_email">Email registrado:</label>
+                        <input type="email" id="recoveryEmail" required>
+                    </div>
+                    <button type="submit" class="submit-btn" data-i18n="send_code">Enviar Código</button>
+                </form>
+            </div>
+            <div id="recoveryStep2" style="display:none">
+                <form onsubmit="verifyRecoveryCode(event)">
+                    <div class="form-group">
+                        <label data-i18n="enter_code">Código:</label>
+                        <input type="text" id="recoveryCodeInput" required>
+                    </div>
+                    <button type="submit" class="submit-btn" data-i18n="verify_code">Verificar</button>
+                </form>
+            </div>
+            <div id="recoveryStep3" style="display:none">
+                <form id="recoveryForm" onsubmit="resetPassword(event)">
+                    <div class="form-group">
+                        <label data-i18n="new_password">Nueva contraseña:</label>
+                        <input type="password" id="recoveryNewPassword" required minlength="4">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="confirm_password">Confirmar:</label>
+                        <input type="password" id="recoveryConfirmPassword" required minlength="4">
+                    </div>
+                    <button type="submit" class="submit-btn" data-i18n="password_changed">Cambiar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOME VIEW -->
+    <div id="homeView" class="view">
+        <div class="home-container">
+            <div class="decorative-elements">
+                <span class="deco-leaf deco-leaf-1">🍃</span>
+                <span class="deco-leaf deco-leaf-2">🌿</span>
+                <span class="deco-book deco-book-1">📖</span>
+                <span class="deco-brain deco-brain-1">🧠</span>
+                <span class="deco-apple deco-apple-1">🍎</span>
+                <span class="deco-pencil deco-pencil-1">✏️</span>
+            </div>
+            <div class="home-content">
+                <h1 class="home-title" data-i18n="home_title">CAREER PATH</h1>
+                <h2 class="home-subtitle" data-i18n="home_subtitle">Docente vs Psicólogo</h2>
+                <div class="roles-container">
+                    <div class="role-card teacher-card" onclick="selectRole('teacher')">
+                        <div class="card-image teacher-image"><div class="card-image-placeholder"><span class="placeholder-icon">👩‍🏫</span></div></div>
+                        <div class="card-content">
+                            <h3 data-i18n="teacher_title">DOCENTE</h3>
+                            <ul>
+                                <li><span class="list-icon">💡</span> <span data-i18n="teacher_feat1">Inspirar Mentes Jóvenes</span></li>
+                                <li><span class="list-icon">✏️</span> <span data-i18n="teacher_feat2">Moldear Futuros</span></li>
+                                <li><span class="list-icon">🍎</span> <span data-i18n="teacher_feat3">Fomentar el Crecimiento</span></li>
+                                <li><span class="list-icon">📚</span> <span data-i18n="teacher_feat4">Aprendizaje en Aula</span></li>
+                            </ul>
+                            <button class="card-btn teacher-btn" data-i18n="enter_teacher">Entrar como Docente →</button>
+                        </div>
+                    </div>
+                    <div class="role-divider"><div class="divider-line"></div><span class="divider-icon">⚡</span><div class="divider-line"></div></div>
+                    <div class="role-card psychologist-card" onclick="selectRole('psychologist')">
+                        <div class="card-image psychologist-image"><div class="card-image-placeholder"><span class="placeholder-icon">👨‍⚕️</span></div></div>
+                        <div class="card-content">
+                            <h3 data-i18n="psychologist_title">PSICÓLOGO</h3>
+                            <ul>
+                                <li><span class="list-icon">❤️</span> <span data-i18n="psych_feat1">Apoyar Bienestar Mental</span></li>
+                                <li><span class="list-icon">🧠</span> <span data-i18n="psych_feat2">Entender Comportamiento</span></li>
+                                <li><span class="list-icon">🤝</span> <span data-i18n="psych_feat3">Ayudar a las Personas</span></li>
+                                <li><span class="list-icon">💬</span> <span data-i18n="psych_feat4">Terapia y Consejería</span></li>
+                            </ul>
+                            <button class="card-btn psychology-btn" data-i18n="enter_psychologist">Entrar como Psicólogo →</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="home-actions">
+                    <button onclick="showAdminPanel()" class="admin-home-btn" data-i18n="admin_panel">🔧 Panel Admin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="adminView" class="view">
+        <header class="header">
+            <h1 data-i18n="admin_panel">🔧 Panel de Administración</h1>
+            <nav>
+                <button onclick="adminGoTeacher()" class="nav-btn" data-i18n="go_teacher">📚 Docentes</button>
+                <button onclick="adminGoPsychology()" class="nav-btn" data-i18n="go_psychology">🧠 Psicología</button>
+                <button onclick="showActivityLog()" class="nav-btn" data-i18n="activity_log">📋 Registro</button>
+                <button onclick="goHomeFromAdmin()" class="nav-btn" data-i18n="home">🏠 Inicio</button>
+                <button onclick="logout()" class="nav-btn logout-btn" data-i18n="logout">🚪 Salir</button>
+            </nav>
+        </header>
+        <main class="main-content">
+            <section class="stats-section">
+                <div class="stat-card"><span class="stat-number" id="totalStudents">0</span><span class="stat-label" data-i18n="total_students">Total</span></div>
+                <div class="stat-card well-stat"><span class="stat-number" id="wellStudents">0</span><span class="stat-label" data-i18n="well_students">✅ Bien</span></div>
+                <div class="stat-card alert-stat"><span class="stat-number" id="alertStudents">0</span><span class="stat-label" data-i18n="alert_students">⚠️ Alerta</span></div>
+                <div class="stat-card attended-stat"><span class="stat-number" id="attendedToday">0</span><span class="stat-label" data-i18n="attended_today">Asistieron</span></div>
+            </section>
+            <section class="admin-section-main">
+                <div class="admin-section-header">
+                    <h2 data-i18n="manage_users">👥 Gestión de Usuarios</h2>
+                    <button onclick="showActivityLog()" class="log-btn" data-i18n="activity_log">📋 Registro</button>
+                </div>
+                <button onclick="showAddUserForm()" class="add-btn" data-i18n="add_user">+ Agregar Usuario</button>
+                <div id="userManagementList" class="user-management-list"></div>
+                <div id="userFormContainer" class="user-form-container" style="display:none">
+                    <h3 id="userFormTitle" data-i18n="add_user">Agregar Usuario</h3>
+                    <form id="userForm" onsubmit="saveUser(event)">
+                        <input type="hidden" id="userId">
+                        <div class="form-group"><label data-i18n="user_name">Nombre:</label><input type="text" id="userFullName" required></div>
+                        <div class="form-group"><label data-i18n="username">Usuario:</label><input type="text" id="userUsername" required></div>
+                        <div class="form-group"><label data-i18n="user_password">Contraseña:</label><input type="password" id="userPassword" required minlength="4"></div>
+                        <div class="form-group"><label data-i18n="user_email">Email:</label><input type="email" id="userEmailInput"></div>
+                        <div class="form-group"><label data-i18n="user_role">Rol:</label>
+                            <select id="userRoleSelect"><option value="teacher" data-i18n="role_teacher">Docente</option><option value="psychologist" data-i18n="role_psychologist">Psicólogo</option><option value="admin" data-i18n="role_admin">Admin</option></select>
+                        </div>
+                        <button type="submit" class="submit-btn" data-i18n="save_user">Guardar</button>
+                    </form>
+                </div>
+            </section>
+            <section class="table-section">
+                <div class="table-header">
+                    <h2 data-i18n="student_list">Estudiantes</h2>
+                    <div class="header-buttons">
+                        <button onclick="verifyPersistence()" class="verify-btn" data-i18n="verify_data">🔍 Verificar</button>
+                        <button onclick="openAddStudentModal()" class="add-btn" data-i18n="add_student">+ Agregar</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="students-table">
+                        <thead><tr><th data-i18n="th_id">ID</th><th data-i18n="th_name">Nombre</th><th data-i18n="th_grade">Grado</th><th data-i18n="th_attendance">Asistencia</th><th data-i18n="th_grades">Notas</th><th data-i18n="th_status">Estado</th><th data-i18n="th_schedule">Horario</th><th data-i18n="th_actions">Acciones</th></tr></thead>
+                        <tbody id="studentsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="alerts-section"><h2 data-i18n="alerts_tray">⚠️ Estudiantes en Alerta</h2><div id="alertsContainer" class="alerts-container"></div></section>
+            <section class="alerts-section normal-section"><h2 data-i18n="normal_tray">✅ Estudiantes Bien</h2><div id="normalContainer" class="alerts-container"></div></section>
+        </main>
+    </div>
+
+    <!-- TEACHER VIEW -->
+    <div id="teacherView" class="view">
+        <header class="header">
+            <h1 data-i18n="teacher_panel">📚 Panel del Docente</h1>
+            <nav>
+                <button onclick="goHome()" class="nav-btn" data-i18n="home">🏠 Inicio</button>
+                <button onclick="goToPsychology()" class="nav-btn psychology-nav-btn" data-i18n="go_psychology">🧠 Psicología</button>
+                <button onclick="showChangePassword()" class="nav-btn">🔑</button>
+                <button onclick="logout()" class="nav-btn logout-btn" data-i18n="logout">🚪</button>
+            </nav>
+        </header>
+        <main class="main-content">
+            <section class="stats-section">
+                <div class="stat-card"><span class="stat-number" id="totalStudents">0</span><span class="stat-label" data-i18n="total_students">Total</span></div>
+                <div class="stat-card well-stat"><span class="stat-number" id="wellStudents">0</span><span class="stat-label" data-i18n="well_students">✅ Bien</span></div>
+                <div class="stat-card alert-stat"><span class="stat-number" id="alertStudents">0</span><span class="stat-label" data-i18n="alert_students">⚠️ Alerta</span></div>
+                <div class="stat-card attended-stat"><span class="stat-number" id="attendedToday">0</span><span class="stat-label" data-i18n="attended_today">Asistieron</span></div>
+            </section>
+            <section class="table-section">
+                <div class="table-header">
+                    <h2 data-i18n="student_list">Estudiantes</h2>
+                    <div class="header-buttons">
+                        <button onclick="verifyPersistence()" class="verify-btn" data-i18n="verify_data">🔍 Verificar</button>
+                        <button onclick="openAddStudentModal()" class="add-btn" data-i18n="add_student">+ Agregar</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="students-table">
+                        <thead><tr><th data-i18n="th_id">ID</th><th data-i18n="th_name">Nombre</th><th data-i18n="th_grade">Grado</th><th data-i18n="th_attendance">Asistencia</th><th data-i18n="th_grades">Notas</th><th data-i18n="th_status">Estado</th><th data-i18n="th_schedule">Horario</th><th data-i18n="th_actions">Acciones</th></tr></thead>
+                        <tbody id="studentsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- PSYCHOLOGY VIEW -->
+    <div id="psychologyView" class="view">
+        <header class="header">
+            <h1 data-i18n="psychology_panel">🧠 Panel de Psicología</h1>
+            <nav>
+                <button onclick="goHome()" class="nav-btn" data-i18n="home">🏠 Inicio</button>
+                <button onclick="goToTeacher()" class="nav-btn teacher-nav-btn" data-i18n="go_teacher">📚 Docentes</button>
+                <button onclick="showChangePassword()" class="nav-btn">🔑</button>
+                <button onclick="logout()" class="nav-btn logout-btn" data-i18n="logout">🚪</button>
+            </nav>
+        </header>
+        <main class="main-content">
+            <section class="stats-section">
+                <div class="stat-card alert-stat"><span class="stat-number" id="totalAlerts">0</span><span class="stat-label" data-i18n="active_cases">⚠️ Alerta</span></div>
+                <div class="stat-card resolved-stat"><span class="stat-number" id="resolvedCases">0</span><span class="stat-label" data-i18n="resolved_today">✅ Resueltos</span></div>
+            </section>
+            <section class="alerts-section"><h2 data-i18n="alerts_tray">⚠️ Estudiantes en Alerta</h2><div id="alertsContainer" class="alerts-container"></div></section>
+            <section class="alerts-section normal-section"><h2 data-i18n="normal_tray">✅ Estudiantes Bien</h2><div id="normalContainer" class="alerts-container"></div></section>
+        </main>
+    </div>
+
+    <!-- ADD STUDENT MODAL -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 data-i18n="add_new_student">Agregar Estudiante</h2>
+            <form id="addStudentForm" onsubmit="addStudent(event)">
+                <div class="form-group"><label data-i18n="full_name">Nombre:</label><input type="text" id="studentName" required></div>
+                <div class="form-group"><label data-i18n="grade">Grado:</label>
+                    <select id="studentGrade" required><option value="" data-i18n="select_grade">Seleccionar</option><option>1° Primaria</option><option>2° Primaria</option><option>3° Primaria</option><option>4° Primaria</option><option>5° Primaria</option><option>6° Primaria</option><option>1° Secundaria</option><option>2° Secundaria</option><option>3° Secundaria</option></select>
+                </div>
+                <button type="submit" class="submit-btn" data-i18n="add">Agregar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCHEDULE MODAL -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeScheduleModal()">&times;</span>
+            <h2 data-i18n="schedule_title">⏰ Horario</h2>
+            <div class="student-info" id="scheduleStudentInfo"></div>
+            <form onsubmit="saveSchedule(event)">
+                <div class="form-group"><label data-i18n="schedule_days">Días:</label>
+                    <select id="scheduleDays"><option value="Lun-Vie">Lun-Vie</option><option value="Lun-Jue">Lun-Jue</option><option value="Mar-Vie">Mar-Vie</option><option value="Lun-Mié">Lun-Mié</option><option value="Jue-Vie">Jue-Vie</option></select>
+                </div>
+                <div class="schedule-time-row">
+                    <div class="form-group"><label data-i18n="schedule_from">Desde:</label><input type="time" id="scheduleFrom" value="08:00"></div>
+                    <div class="form-group"><label data-i18n="schedule_to">Hasta:</label><input type="time" id="scheduleTo" value="12:00"></div>
+                </div>
+                <button type="submit" class="submit-btn" data-i18n="schedule_save">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- OBSERVATION MODAL -->
+    <div id="observationModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeObservationModal()">&times;</span>
+            <h2 data-i18n="follow_up_observation">📝 Observación</h2>
+            <div class="student-info" id="observationStudentInfo"></div>
+            <form onsubmit="saveObservation(event)">
+                <div class="form-group"><label data-i18n="call_date">Fecha:</label><input type="date" id="observationDate" required></div>
+                <div class="form-group"><label data-i18n="contact_type">Tipo:</label>
+                    <select id="observationType" required><option value="" data-i18n="select_type">Seleccionar</option><option value="Llamada telefónica">Llamada</option><option value="Visita domiciliaria">Visita</option><option value="Reunión en institución">Reunión</option></select>
+                </div>
+                <div class="form-group"><label data-i18n="observations">Observaciones:</label><textarea id="observationNotes" rows="4" required></textarea></div>
+                <div class="form-group"><label data-i18n="results">Resultado:</label><textarea id="observationResult" rows="3" required></textarea></div>
+                <button type="submit" class="submit-btn" data-i18n="save_observation">Guardar</button>
+            </form>
+            <div id="previousObservations" class="previous-observations"></div>
+        </div>
+    </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeChangePassword()">&times;</span>
+            <h2 data-i18n="change_password">🔑 Cambiar Contraseña</h2>
+            <form onsubmit="changeMyPassword(event)">
+                <div class="form-group"><label data-i18n="current_password">Actual:</label><input type="password" id="currentPassInput" required></div>
+                <div class="form-group"><label data-i18n="new_password_short">Nueva:</label><input type="password" id="newPassInput" required minlength="4"></div>
+                <div class="form-group"><label data-i18n="confirm_password">Confirmar:</label><input type="password" id="confirmPassInput" required minlength="4"></div>
+                <button type="submit" class="submit-btn" data-i18n="update_password">Actualizar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- USER MANAGEMENT MODAL -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeUserModal()">&times;</span>
+            <h2 data-i18n="manage_users">👥 Usuarios</h2>
+            <div id="userManagementListModal"></div>
+        </div>
+    </div>
+
+    <!-- ACTIVITY LOG MODAL -->
+    <div id="activityLogModal" class="modal">
+        <div class="modal-content modal-log">
+            <span class="close-modal" onclick="closeActivityLog()">&times;</span>
+            <h2 data-i18n="activity_log">📋 Registro de Actividad</h2>
+            <div class="log-actions">
+                <button onclick="exportActivityLog()" class="log-action-btn" data-i18n="export_log">📥 Exportar CSV</button>
+                <button onclick="clearActivityLog()" class="log-action-btn log-clear-btn" data-i18n="clear_log">🗑️ Limpiar</button>
+            </div>
+            <div id="activityLogList" class="activity-log-list"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
